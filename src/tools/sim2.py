@@ -98,7 +98,7 @@ S = {
 }
 names = sys.argv[1].split(",") if len(sys.argv) > 1 else list(S)
 N = int(sys.argv[2]) if len(sys.argv) > 2 else 20
-scens = sys.argv[3] if len(sys.argv) > 3 else "ABCDEF"
+scens = sys.argv[3] if len(sys.argv) > 3 else "ABCDEF"  # 한국사·학생 나라: PQRTUVWEFKJ · NO(덕과초 학생 설계), 세계사: GHLMY
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path="/opt/pw-browsers/chromium"); pg = b.new_page(); errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)))

@@ -372,7 +372,7 @@
     if (S.st.kp >= 70 && S.st.har <= 25 && S.tyr >= 3 && !u("plot")) return "plot";
     if (has("marriage") && !has("purge") && t >= 3 && !u("inlaw")) return "inlaw";
     if (S.flags.petition && !u("petition")) return "petition";
-    if (!tried("buddhism") && t <= 4 && !u("monk") && !"EFHJKLMTUV".includes(S.scen) && Math.random() < 0.4) return "monk";
+    if (!tried("buddhism") && t <= 4 && !u("monk") && !"EFHJKLMNOTUV".includes(S.scen) && Math.random() < 0.4) return "monk";
     const pool = POOL.filter((x) => !u(x) && poolOk(x) && !(S.scen === "G" && x === "pirates"));
     // 지난 판들에서 덜 본 사건이 더 자주 나와요
     return pool.length ? wpick(pool, (x) => recentW(x) / (1 + 0.8 * (SEEN.ev[x] || 0))) : "harvest";

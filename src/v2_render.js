@@ -40,8 +40,8 @@
     <section class="panel"><h2>2. 어떤 나라의 왕이 될까요?</h2>
       <p class="sub">★이 많을수록 어려워요. ★★★★ 나라는 첫 시기부터 큰 위기가 기다리고, ★★★★★ 나라는 역사 속에서 가장 혹독했던 때예요. 같은 나라도 판마다 다른 사건과 선택지가 나와요.</p>
       ${[["우리 역사 속 나라 · 지도와 함께", (v) => v.real], ["상상 속 나라 · 이름 없는 왕국", (v) => !v.world && !v.real], ["세계사 속 나라", (v) => v.world]].map(([gname, gf]) => `<h3 class="sgroup">${gname}</h3>
-      <div class="scens">${Object.entries(SCEN).filter(([, v]) => gf(v)).sort((x, y) => (x[1].year || 0) - (y[1].year || 0)).map(([k, v]) => `<button type="button" class="scen ${v.war || k === "F" ? "warlike" : ""} ${v.warn ? "hellcard" : ""}" data-scen="${k}" aria-pressed="${S.scen === k}">
-        <span class="sh"><b>${esc(v.name)}</b>${stars(v.star)}</span>
+      <div class="scens">${Object.entries(SCEN).filter(([, v]) => gf(v)).sort((x, y) => (x[1].year || 0) - (y[1].year || 0)).map(([k, v]) => `<button type="button" class="scen ${v.war || k === "F" ? "warlike" : ""} ${v.warn ? "hellcard" : ""} ${v.student ? "stucard" : ""}" data-scen="${k}" aria-pressed="${S.scen === k}">
+        ${v.student ? `<span class="stubadge"><i aria-hidden="true">✎</i>${esc(STU_DEV)}</span>` : ""}<span class="sh"><b>${esc(v.name)}</b>${stars(v.star)}</span>
         <span class="tags">${v.strong ? `<span class="tag good">처음부터 강한 나라</span>` : ""}${v.war ? `<span class="tag war">전쟁 중</span>` : ""}${k === "F" ? `<span class="tag war">전쟁 직전</span>` : ""}${k === "G" ? `<span class="tag world">정복과 통일</span>` : ""}${k === "H" ? `<span class="tag war">혁명 직전</span>` : ""}${v.tag ? `<span class="tag ${v.tag[0]}">${esc(v.tag[1])}</span>` : ""}</span>
         ${v.warn ? `<span class="hellwarn">⚠ ${esc(v.warn)}</span>` : ""}<span>${esc(v.text)}</span>
         <span class="mini">${ST.map((x) => `<i>${x.h}<b>${v.st[x.k]}</b></i>`).join("")}</span>
@@ -82,11 +82,11 @@
     if (S.scen === "F" && S.turn === 2) a.push("다음 시기에 북쪽의 새 나라가 무리한 요구를 해 올 거라는 소문이 있어요. 성과 군대를 살펴 두세요.");
     if (S.scen === "E" && S.turn === 4) a.push("일본군이 다시 쳐들어올 준비를 한다는 소문이 있어요. 국방을 키워 두세요.");
     if (ADV5[S.scen]) a.push(...ADV5[S.scen](S.turn).filter(Boolean));
-    if (S.turn === 7 && !"JKLM".includes(S.scen)) a.push("하늘의 기운이 심상치 않아요. 큰 재난에 대비해 곳간과 민심을 챙겨 두세요.");
+    if (S.turn === 7 && !"JKLMO".includes(S.scen)) a.push("하늘의 기운이 심상치 않아요. 큰 재난에 대비해 곳간과 민심을 챙겨 두세요.");
     if (s.gold < 10) a.push("곳간이 거의 비어 이번 시기에 쓸 수 있는 국정 힘이 줄었어요. '세금 더 걷기'나 '장터 열기'로 곳간을 채워요. '무역선 띄우기'는 크게 벌 수도, 잃을 수도 있어요.");
     if (s.gold >= 75) a.push("곳간이 넉넉해 이번 시기에는 국정 힘이 하나 더 있어요.");
     if (S.saved) a.push(`지난 시기에 아껴 둔 국정 힘 ${S.saved}개가 더해졌어요.`);
-    if (!has("law") && S.turn <= 3 && S.scen !== "L") a.push("나라의 틀(율령)이 없으면 할 수 없는 정책이 많아요.");
+    if (!has("law") && S.turn <= 3 && S.scen !== "L" && S.scen !== "O") a.push("나라의 틀(율령)이 없으면 할 수 없는 정책이 많아요.");
     if (S.tyr >= 3) a.push("신하들 사이에 왕이 너무 무섭다는 말이 돌아요. 역사책에 어떻게 남을지 생각해 보세요.");
     if (s.kp < 30 && !has("purge") && polVisible(P.purge)) a.push("왕권이 낮을 때 숙청을 하면 반란이 일어날 수 있어요.");
     return a.slice(0, 5);
@@ -154,14 +154,14 @@
     const agree = agreeCount(), ach = S.over ? [] : achievements(), epi = epilogue();
     const AX = [["힘", "왕권", "화", "화합"], ["칼", "군사", "붓", "학문"], ["민", "백성", "법", "제도"], ["빠", "단숨에", "차", "차근차근"]];
     const O = S.over ? overInfo() : null;
-    const years = S.over ? `${S.overAt.turn}시기(${era(S.overAt.turn)})에 끝난 다스림` : `${"EFHJKLM".includes(S.scen) ? "다스림" : "30년"}`;
+    const years = S.over ? `${S.overAt.turn}시기(${era(S.overAt.turn)})에 끝난 다스림` : `${"EFHJKLMNO".includes(S.scen) ? "다스림" : "30년"}`;
     return `<section class="fate panel ${f.bad ? "bad" : ""} ${f.big ? "big" : ""} ${O ? "over" : ""}"><div class="row" style="justify-content:space-between"><p class="sub">${esc(NATION())} · ${esc(KING())}의 ${esc(years)}</p><button type="button" class="btn small" id="btnNew">새 게임</button></div>
       <div class="fhead"><span class="fseal" aria-hidden="true">${f.h}</span><h1>${esc(f.t)}</h1></div>${f.alt ? `<p><span class="ifb alt">다른 역사 · 정책의 조합이 만든 결말</span></p>` : ""}
       <p class="flead">${esc(f.l)}</p>
       ${O ? `<p class="sub">${esc(S.overAt.where)} ${esc(jo(SN[S.over], "이", "가"))} 0이 되었어요.</p><div class="histbox"><b>역사 속에서 실제로 있었던 일</b><p>${esc(O.hist)}</p></div>` : ""}
       <div class="stats">${ST.map((x) => statBox(x, S.st[x.k])).join("")}</div>
       <div class="row exportrow"><button type="button" class="btn go" id="btnCard">결과 카드 사진으로 저장</button><button type="button" class="btn" id="btnPdf">실록까지 PDF로 저장</button><span class="sub">사진(PNG)은 결과 카드 한 장, PDF는 결과 카드·실록·생각 적기 쪽이 함께 들어 있어요.</span></div></section>
-    ${!S.over && !S.ext && !S.flags.lost ? `<section class="panel morebox"><h2>조금만 더?</h2><p>아쉬운가요? 왕자가 나라를 물려받아 <b>다음 시대 30년</b>을 더 다스릴 수 있어요. 지금 능력치와 땅을 이어받고 국정 힘이 하나 늘어요. 정책 카드가 <b>새 시대에 맞게 모두 바뀌고</b>, 성공하기는 어렵지만 이루면 새로운 역사가 열리는 <b>'역사 판타지'</b> 도전이 기다려요. 대신 커진 나라를 꾸리기는 더 힘들고, 등급은 두 왕의 점수를 평균해 매겨요. 점수보다 '만약 그때 우리가…'를 즐기는 모드예요.</p><button type="button" class="btn go" id="btnMore">다음 왕으로 10시기 더 다스리기</button></section>` : ""}${S.ext ? `<p class="sub">${esc(S.ext.king1)} 왕(${esc(S.ext.tier1 || "")}등급 ${S.ext.score1 ?? ""}점)에 이어 ${esc(KING())}까지, 두 왕의 60년 기록이에요.</p>` : ""}
+    ${!S.over && !S.ext && !S.flags.lost && !(SCEN[S.scen] && SCEN[S.scen].student) ? `<section class="panel morebox"><h2>조금만 더?</h2><p>아쉬운가요? 왕자가 나라를 물려받아 <b>다음 시대 30년</b>을 더 다스릴 수 있어요. 지금 능력치와 땅을 이어받고 국정 힘이 하나 늘어요. 정책 카드가 <b>새 시대에 맞게 모두 바뀌고</b>, 성공하기는 어렵지만 이루면 새로운 역사가 열리는 <b>'역사 판타지'</b> 도전이 기다려요. 대신 커진 나라를 꾸리기는 더 힘들고, 등급은 두 왕의 점수를 평균해 매겨요. 점수보다 '만약 그때 우리가…'를 즐기는 모드예요.</p><button type="button" class="btn go" id="btnMore">다음 왕으로 10시기 더 다스리기</button></section>` : ""}${S.ext ? `<p class="sub">${esc(S.ext.king1)} 왕(${esc(S.ext.tier1 || "")}등급 ${S.ext.score1 ?? ""}점)에 이어 ${esc(KING())}까지, 두 왕의 60년 기록이에요.</p>` : ""}
     ${tierPanel()}
     ${featPanel()}
     ${treasurePanel()}

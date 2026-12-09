@@ -46,7 +46,7 @@
     // 나라의 운명
     g.fillStyle = f.bad ? CARD.red : f.big ? CARD.gold : CARD.green; g.fillRect(76, 136, 104, 104);
     g.fillStyle = "#FFFFFF"; g.font = `800 64px ${FD}`; g.textAlign = "center"; g.fillText(f.h, 128, 212); g.textAlign = "left";
-    g.fillStyle = CARD.muted; g.font = `22px ${FB}`; g.fillText(S.over ? `${S.overAt.turn}시기에 멈춘 나라의 운명` : "EFH".includes(S.scen) ? "다스림이 끝난 뒤 나라의 운명" : "30년 뒤 나라의 운명", 204, 160);
+    g.fillStyle = CARD.muted; g.font = `22px ${FB}`; g.fillText(S.over ? `${S.overAt.turn}시기에 멈춘 나라의 운명` : "EFHNO".includes(S.scen) ? "다스림이 끝난 뒤 나라의 운명" : "30년 뒤 나라의 운명", 204, 160);
     g.fillStyle = f.bad && S.over ? CARD.red : CARD.ink; g.font = `800 54px ${FD}`;
     let y = drawWrapped(g, f.t, 204, 218, W - 290, 62, 2);
     g.fillStyle = CARD.ink; g.font = `25px ${FB}`;

@@ -422,3 +422,11 @@ button.trcard:hover { transform: translateY(-2px); }
 .myox p { margin: 0; line-height: 1.6; }
 .myox blockquote { margin: 4px 0 0; padding: 0; font-style: italic; opacity: .85; line-height: 1.55; }
 .myox cite { display: block; font-size: 12.5px; font-style: normal; opacity: .75; margin-top: 2px; }
+/* 덕과초 5학년 학생들이 설계한 나라 (2026-12) */
+.scen.stucard { border-color: color-mix(in srgb, var(--gold) 70%, var(--line)); background: linear-gradient(180deg, color-mix(in srgb, var(--gold) 9%, var(--bg)), var(--bg) 60%); }
+.stubadge { justify-self: start; margin-top: 4px; display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 800; line-height: 1.4; color: #fff; background: linear-gradient(90deg, var(--peak), #86621A); border-radius: 999px; padding: 3px 12px 3px 10px; box-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 20%, transparent); letter-spacing: -0.01em; }
+.stubadge i { font-style: normal; font-size: 13px; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .stubadge { color: #10181B; background: linear-gradient(90deg, var(--peak), var(--gold)); } }
+:root[data-theme="dark"] .stubadge { color: #10181B; background: linear-gradient(90deg, var(--peak), var(--gold)); }
+/* 고른 뒤에는 다른 나라 카드와 같은 초록 표시 */
+.scen.stucard[aria-pressed="true"] { border-color: var(--good); background: color-mix(in srgb, var(--good) 9%, var(--paper)); }

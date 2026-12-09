@@ -1,10 +1,11 @@
-import json, collections
+import json, collections, sys
+# 쓰는 법: python3 evcheck.py [판수=60] [나라들=ABCDEFGHJKLMNOPQRTUVWY]  (한 명령 5분 안에 끝나게 나라를 나눠 돌리세요)
 from playwright.sync_api import sync_playwright
 BASE = "file:///home/claude/naega-wang/src/test.html"
 JS = r"""
-(N) => {
+([N, SC]) => {
   window.__FAST = true; const K = window.__K; const used = {}; const errs = []; const generic = {};
-  for (let g = 0; g < N; g++) for (const scen of 'ABCDEFGHJKLMPQRTUV') {
+  for (let g = 0; g < N; g++) for (const scen of SC) {
     try {
       K.S = K.fresh(); K.S.scen = scen; K.beginReign(); let guard = 0;
       while (K.S.phase !== 'end' && guard++ < 50) {
@@ -26,5 +27,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(executable_path="/opt/pw-browsers/chromium"); pg = b.new_page(); pe = []
     pg.on("pageerror", lambda e: pe.append(str(e)))
     pg.goto(BASE); pg.wait_for_timeout(300)
-    r = pg.evaluate(JS, 60)
+    N = int(sys.argv[1]) if len(sys.argv) > 1 else 60
+    SC = sys.argv[2] if len(sys.argv) > 2 else 'ABCDEFGHJKLMNOPQRTUVWY'
+    r = pg.evaluate(JS, [N, SC])
     print(json.dumps(r, ensure_ascii=False)); print(pe[:3]); b.close()

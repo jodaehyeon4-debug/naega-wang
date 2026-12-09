@@ -6,7 +6,7 @@ JS="""([sc,lost])=>{window.__FAST=true;const K=window.__K; K.S=K.fresh(); K.S.sc
  return out.sort((a,b)=>b.v-a.v)}"""
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path="/opt/pw-browsers/chromium"); pg=b.new_page(); pg.goto(U); pg.wait_for_timeout(400)
-    for sc,lost in [("P",0),("Q",0),("R",0),("T",0),("U",0),("V",0),("E",0),("F",0),("K",0),("J",0),("J",1)]:
+    for sc,lost in [("P",0),("Q",0),("R",0),("T",0),("U",0),("V",0),("E",0),("F",0),("K",0),("J",0),("J",1),("N",0),("O",0)]:
         r=pg.evaluate(JS,[sc,lost])
         cores=[x for x in r if x["core"]]; minc=min([x["v"] for x in cores], default=None)
         above=[f'{x["id"]}:{x["v"]}' for x in r if not x["core"] and minc is not None and x["v"]>=minc]
