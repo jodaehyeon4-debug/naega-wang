@@ -208,5 +208,5 @@
     if (!hasMap()) return "";
     const ar = (opt && opt.arrows) || mapArrows();
     const legend = `<span class="mleg"><i class="lg-me"></i>우리 땅</span>${ar.some((x) => x.kind === "enemy") ? `<span class="mleg"><i class="lg-en"></i>쳐들어오는 길</span>` : ""}${ar.some((x) => x.kind !== "enemy") ? `<span class="mleg"><i class="lg-ou"></i>우리 군대가 갈 길</span>` : ""}${(opt && opt.gain && opt.gain.length) ? `<span class="mleg"><i class="lg-gain"></i>새로 얻은 땅</span>` : ""}`;
-    return `<details class="panel mappanel" ${UI.mapClosed ? "" : "open"}><summary><b>${esc(title || "지도")}</b> <span class="sub">${legend}</span></summary>${mapSVG({ arrows: ar, gain: opt && opt.gain, terr: opt && opt.terr })}<p class="sub mnote">${S.phase === "policy" && !ar.length ? "'○○ 정복', '○○ 차지하기' 같은 정책 카드를 담으면 우리 군대가 갈 길이 파란 화살표로 그려져요. " : ""}지도의 경계는 교과서 지도를 바탕으로 한 대략적인 모습이에요.</p></details>`;
+    return `<details class="panel mappanel" ${(S.phase === "policy" ? UI.mapPolicy ?? !!ar.length : !UI.mapClosed) ? "open" : ""}><summary><b>${esc(title || "지도")}</b> <span class="sub">${legend}</span></summary>${mapSVG({ arrows: ar, gain: opt && opt.gain, terr: opt && opt.terr })}<p class="sub mnote">${S.phase === "policy" && !ar.length ? "'○○ 정복', '○○ 차지하기' 같은 정책 카드를 담으면 우리 군대가 갈 길이 파란 화살표로 그려져요. " : ""}지도의 경계는 교과서 지도를 바탕으로 한 대략적인 모습이에요.</p></details>`;
   }

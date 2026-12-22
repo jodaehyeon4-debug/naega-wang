@@ -637,6 +637,40 @@ button.trcard:hover { transform: translateY(-2px); }
 :root[data-theme="dark"] .stubadge { color: #10181B; background: linear-gradient(90deg, var(--peak), var(--gold)); }
 /* 고른 뒤에는 다른 나라 카드와 같은 초록 표시 */
 .scen.stucard[aria-pressed="true"] { border-color: var(--good); background: color-mix(in srgb, var(--good) 9%, var(--paper)); }
+
+/* 첫 화면 정리: 나라 카드는 짧게, 고른 나라만 펼치기 (2026-12) */
+.hero .htext { display: grid; gap: 10px; align-content: center; min-width: 0; }
+.howto summary { cursor: pointer; font-weight: 700; color: var(--good); width: fit-content; padding: 6px 0; }
+.howto .qs { margin-top: 6px; }
+.scens { align-items: start; }
+.scen .stext { font-size: 15px; line-height: 1.5; }
+.scen:not(.open) .stext { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: var(--muted); }
+.scen:hover { border-color: var(--good); }
+@media (min-width: 900px) {
+  .hero { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 24px; align-items: center; }
+  .hero h1 { font-size: 52px; }
+  .hero .lead { font-size: 17px; }
+  .scens { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .scen b { font-size: 18px; }
+  .scen .mini { display: grid; grid-template-columns: repeat(2, 1fr); }
+  .scen .mini i { display: flex; justify-content: space-between; }
+}
+/* 아래에 늘 보이는 막대: 고른 나라·담은 정책과 다음으로 가는 단추 */
+.dock { position: sticky; bottom: 0; z-index: 6; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; background: var(--paper); border: 1px solid var(--line); border-bottom: 0; border-radius: 12px 12px 0 0; padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -6px 20px color-mix(in srgb, var(--ink) 12%, transparent); margin-bottom: -48px; }
+.dock .dk { flex: 1 1 0; min-width: 0; text-align: left; display: grid; gap: 2px; background: none; border: 0; padding: 0; }
+button.dk { cursor: pointer; }
+.dock .dkn { display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: center; }
+.dock .dkn b { font-family: var(--font-display); font-size: 20px; line-height: 1.3; }
+.dock .dkl { display: flex; flex-wrap: wrap; gap: 0 12px; font-weight: 700; font-size: 16px; line-height: 1.45; }
+.dock .dkl .err { color: var(--bad); }
+.dock .btn.go { flex: none; }
+.dock .dkmsg { flex: 1 0 100%; font-size: 15px; }
+@media (max-width: 600px) { .dock { margin-inline: -16px; border-radius: 0; padding-inline: 14px; } .dock .dkl { font-size: 14px; } .dock .dkn b { font-size: 17px; } }
+@media (min-width: 900px) { #queue, .econ { scroll-margin: 120px; } }
+@media (min-width: 900px) { .scen.open { grid-column: span 2; } .scen.open .mini { grid-template-columns: repeat(3, 1fr); } }
+/* 좁은 화면: 사건을 먼저 읽고 지도는 그 아래에 */
+@media (max-width: 979px) { .evgrid { display: grid; gap: 14px; } .evgrid > .mappanel { order: 2; } }
+@media (max-width: 480px) { .bar .who { gap: 2px 8px; } .bar .who span { font-size: 13px; } .bar .who .btn { padding: 4px 10px; font-size: 14px; } }
 </style>
 </head>
 <body>
@@ -707,7 +741,7 @@ button.trcard:hover { transform: translateY(-2px); }
   // ================= 상태 =================
   const KEY = "king-game-v2";
   let S = null;
-  const UI = { cat: "all", msg: null, sort: "base" };
+  const UI = { grp: "all", cat: "all", msg: null, sort: "base" };
   const GOAL_BONUS = [6, 4, 2];
   function fresh() {
     return { v: 2, phase: "start", king: "", nation: "", scen: "A", goals: ["ppl", "kp", "def"], turn: 1,
@@ -3097,7 +3131,7 @@ button.trcard:hover { transform: translateY(-2px); }
     if (!hasMap()) return "";
     const ar = (opt && opt.arrows) || mapArrows();
     const legend = `<span class="mleg"><i class="lg-me"></i>우리 땅</span>${ar.some((x) => x.kind === "enemy") ? `<span class="mleg"><i class="lg-en"></i>쳐들어오는 길</span>` : ""}${ar.some((x) => x.kind !== "enemy") ? `<span class="mleg"><i class="lg-ou"></i>우리 군대가 갈 길</span>` : ""}${(opt && opt.gain && opt.gain.length) ? `<span class="mleg"><i class="lg-gain"></i>새로 얻은 땅</span>` : ""}`;
-    return `<details class="panel mappanel" ${UI.mapClosed ? "" : "open"}><summary><b>${esc(title || "지도")}</b> <span class="sub">${legend}</span></summary>${mapSVG({ arrows: ar, gain: opt && opt.gain, terr: opt && opt.terr })}<p class="sub mnote">${S.phase === "policy" && !ar.length ? "'○○ 정복', '○○ 차지하기' 같은 정책 카드를 담으면 우리 군대가 갈 길이 파란 화살표로 그려져요. " : ""}지도의 경계는 교과서 지도를 바탕으로 한 대략적인 모습이에요.</p></details>`;
+    return `<details class="panel mappanel" ${(S.phase === "policy" ? UI.mapPolicy ?? !!ar.length : !UI.mapClosed) ? "open" : ""}><summary><b>${esc(title || "지도")}</b> <span class="sub">${legend}</span></summary>${mapSVG({ arrows: ar, gain: opt && opt.gain, terr: opt && opt.terr })}<p class="sub mnote">${S.phase === "policy" && !ar.length ? "'○○ 정복', '○○ 차지하기' 같은 정책 카드를 담으면 우리 군대가 갈 길이 파란 화살표로 그려져요. " : ""}지도의 경계는 교과서 지도를 바탕으로 한 대략적인 모습이에요.</p></details>`;
   }
 
   // 세계 지도 해안선: Natural Earth (world-atlas, 공공 영역)
@@ -7282,33 +7316,38 @@ button.trcard:hover { transform: translateY(-2px); }
   function renderStart() {
     const sel = (i) => `<label class="gsel"><span class="no">${i + 1}</span><span class="sub">${["가장 중요하게 여길 것", "두 번째로 중요한 것", "세 번째로 중요한 것"][i]}</span>
       <select id="goal${i}" data-goal="${i}">${ST.map((x) => `<option value="${x.k}" ${S.goals[i] === x.k ? "selected" : ""}>${x.h} ${x.n} — ${esc(x.d)}</option>`).join("")}</select><b class="bonus">즉위 교서 +${GOAL_BONUS[i]}</b></label>`;
-    return `<section class="hero">
-      ${irworobongdo()}
-      <h1>왕BTI</h1>
-      <p class="lead"><b>내가 왕이라면, 나는 어떤 왕일까?</b> 왕의 의자 뒤에는 해와 달, 다섯 봉우리를 그린 병풍(일월오봉도)이 놓였어요. 오늘부터 여러분이 그 앞에 앉아 30년 동안 나라를 다스려요. 어떤 정책을 먼저 펼칠지, 무엇을 미룰지에 따라 나라의 운명이 바뀌어요. 다스림이 끝나면 역사 속 어떤 왕과 가장 닮았는지 공개돼요.</p>
-    </section>
-    <section class="panel"><h2>1. 왕과 나라의 이름</h2>
-      <div class="row"><label class="field"><span class="sub">왕의 이름</span><input id="kingName" maxlength="10" placeholder="예: 해솔" value="${esc(S.king)}"></label>
-      <label class="field"><span class="sub">나라 이름 (상상 속 나라에서만 써요)</span><input id="nationName" maxlength="10" placeholder="예: 푸른 나라" value="${esc(S.nation)}"></label></div></section>
-    <section class="panel"><h2>2. 어떤 나라의 왕이 될까요?</h2>
-      <p class="sub">★이 많을수록 어려워요. ★★★★ 나라는 첫 시기부터 큰 위기가 기다리고, ★★★★★ 나라는 역사 속에서 가장 혹독했던 때예요. 같은 나라도 판마다 다른 사건과 선택지가 나와요.</p>
-      ${[["우리 역사 속 나라 · 지도와 함께", (v) => v.real], ["상상 속 나라 · 이름 없는 왕국", (v) => !v.world && !v.real], ["세계사 속 나라", (v) => v.world]].map(([gname, gf]) => `<h3 class="sgroup">${gname}</h3>
-      <div class="scens">${Object.entries(SCEN).filter(([, v]) => gf(v)).sort((x, y) => (x[1].year || 0) - (y[1].year || 0)).map(([k, v]) => `<button type="button" class="scen ${v.war || k === "F" ? "warlike" : ""} ${v.warn ? "hellcard" : ""} ${v.student ? "stucard" : ""}" data-scen="${k}" aria-pressed="${S.scen === k}">
+    const cur = SCEN[S.scen];
+    const GR = [["real", "우리 역사", "우리 역사 속 나라 · 지도와 함께", (v) => v.real], ["ours", "상상 속 나라", "상상 속 나라 · 이름 없는 왕국", (v) => !v.world && !v.real], ["world", "세계사", "세계사 속 나라", (v) => v.world]];
+    // 고른 나라만 전체 설명을 펼치고, 나머지는 두 줄만 보여 준다
+    const card = ([k, v]) => { const on = S.scen === k; return `<button type="button" class="scen ${on ? "open" : ""} ${v.war || k === "F" ? "warlike" : ""} ${v.warn ? "hellcard" : ""} ${v.student ? "stucard" : ""}" data-scen="${k}" aria-pressed="${on}">
         ${v.student ? `<span class="stubadge"><i aria-hidden="true">✎</i>${esc(STU_DEV)}</span>` : ""}<span class="sh"><b>${esc(v.name)}</b>${stars(v.star)}</span>
         <span class="tags">${v.strong ? `<span class="tag good">처음부터 강한 나라</span>` : ""}${v.war ? `<span class="tag war">전쟁 중</span>` : ""}${k === "F" ? `<span class="tag war">전쟁 직전</span>` : ""}${k === "G" ? `<span class="tag world">정복과 통일</span>` : ""}${k === "H" ? `<span class="tag war">혁명 직전</span>` : ""}${v.tag ? `<span class="tag ${v.tag[0]}">${esc(v.tag[1])}</span>` : ""}</span>
-        ${v.warn ? `<span class="hellwarn">⚠ ${esc(v.warn)}</span>` : ""}<span>${esc(v.text)}</span>
-        <span class="mini">${ST.map((x) => `<i>${x.h}<b>${v.st[x.k]}</b></i>`).join("")}</span>
-        <small>${esc(v.like)}${v.done.length ? ` · 이미 있는 제도: ${v.done.map((d) => P[d].name).join(", ")}` : ""}</small></button>`).join("")}</div>`).join("")}</section>
-    <section class="panel"><h2>3. 나의 다스림 원칙</h2>
-      <p class="sub">무엇을 가장 중요하게 여길지 골라요. 왕위에 오르는 날 원칙을 담은 글(즉위 교서)을 내려 고른 능력치가 조금 올라가요. 게임이 끝나면 처음 다짐과 실제 결과를 비교해요.</p>
-      <div class="gsels">${[0, 1, 2].map(sel).join("")}</div></section>
-    <section class="panel"><h2>게임 방법</h2>
-      <ol class="qs"><li>한 시기(3년)마다 먼저 <b>나라에 일어난 일</b>에 답해요.</li>
+        ${on && v.warn ? `<span class="hellwarn">⚠ ${esc(v.warn)}</span>` : ""}<span class="stext">${esc(v.text)}</span>
+        ${on ? `<span class="mini">${ST.map((x) => `<i>${x.h} ${x.n}<b>${v.st[x.k]}</b></i>`).join("")}</span>
+        <small>${esc(v.like)}${v.done.length ? ` · 이미 있는 제도: ${v.done.map((d) => P[d].name).join(", ")}` : ""}</small>` : ""}</button>`; };
+    return `<section class="hero">
+      ${irworobongdo()}
+      <div class="htext"><h1>왕BTI</h1>
+      <p class="lead"><b>내가 왕이라면, 나는 어떤 왕일까?</b> 왕의 의자 뒤에는 해와 달, 다섯 봉우리를 그린 병풍(일월오봉도)이 놓였어요. 오늘부터 여러분이 그 앞에 앉아 30년 동안 나라를 다스려요. 다스림이 끝나면 역사 속 어떤 왕과 가장 닮았는지 공개돼요.</p>
+      <details class="howto"><summary>게임 방법 보기</summary><ol class="qs"><li>한 시기(3년)마다 먼저 <b>나라에 일어난 일</b>에 답해요.</li>
         <li>그다음 <b>나라 살림 방법</b>을 하나 고르고, <b>국정 힘</b>만큼 정책 카드를 골라 <b>실행할 순서</b>를 정해요. 쓰지 않은 국정 힘은 다음 시기로 넘어가요(최대 2).</li>
         <li>정책에는 먼저 해야 하는 정책, 함께하면 좋은 정책, 때를 잘 맞춰야 하는 정책이 있어요. 카드의 주황색 글씨를 꼭 읽어요.</li>
         <li><b>능력치 하나라도 0이 되면 그 자리에서 나라가 무너져요!</b> 역사 속 실제로 있었던 최악의 순간이 펼쳐져요.</li>
-        <li>10시기(30년)를 버티면 나라의 운명, 역사책이 붙인 이름(묘호), 나와 닮은 왕이 공개돼요.</li></ol>
-      <div class="row"><button type="button" class="btn go" id="btnStart">왕위에 오르기</button></div></section>`;
+        <li>10시기(30년)를 버티면 나라의 운명, 역사책이 붙인 이름(묘호), 나와 닮은 왕이 공개돼요.</li></ol></details></div>
+    </section>
+    <section class="panel"><h2>1. 어떤 나라의 왕이 될까요?</h2>
+      <p class="sub">★이 많을수록 어려워요. ★★★★ 나라는 첫 시기부터 큰 위기가 기다리고, ★★★★★ 나라는 역사 속에서 가장 혹독했던 때예요. 같은 나라도 판마다 다른 사건과 선택지가 나와요.</p>
+      <div class="tabs" role="group" aria-label="나라 묶음">${[["all", "전체"], ...GR].map(([g, n]) => `<button type="button" data-grp="${g}" aria-pressed="${UI.grp === g}">${n}</button>`).join("")}</div>
+      ${GR.filter(([g]) => UI.grp === "all" || UI.grp === g).map(([, , gname, gf]) => `<h3 class="sgroup">${gname}</h3>
+      <div class="scens">${Object.entries(SCEN).filter(([, v]) => gf(v)).sort((x, y) => (x[1].year || 0) - (y[1].year || 0)).map(card).join("")}</div>`).join("")}</section>
+    <section class="panel"><h2>2. 왕과 나라의 이름</h2>
+      <div class="row"><label class="field"><span class="sub">왕의 이름</span><input id="kingName" maxlength="10" placeholder="예: 해솔" value="${esc(S.king)}"></label>
+      <label class="field"><span class="sub">나라 이름 (상상 속 나라에서만 써요)</span><input id="nationName" maxlength="10" placeholder="예: 푸른 나라" value="${esc(S.nation)}"></label></div></section>
+    <section class="panel"><h2>3. 나의 다스림 원칙</h2>
+      <p class="sub">무엇을 가장 중요하게 여길지 골라요. 왕위에 오르는 날 원칙을 담은 글(즉위 교서)을 내려 고른 능력치가 조금 올라가요. 게임이 끝나면 처음 다짐과 실제 결과를 비교해요.</p>
+      <div class="gsels">${[0, 1, 2].map(sel).join("")}</div></section>
+    <div class="dock"><div class="dk"><span class="sub">내가 고른 나라</span><span class="dkn"><b>${esc(cur.name)}</b>${stars(cur.star)}</span></div>
+      <button type="button" class="btn go" id="btnStart">왕위에 오르기</button></div>`;
   }
 
   function renderEvent() {
@@ -7349,23 +7388,28 @@ button.trcard:hover { transform: translateY(-2px); }
     const ap = apPoints(), used = usedPoints(), errs = queueErrors();
     const ev = S.evRes, adv = advice(), pj = projection();
     let list = POL.filter((p) => polVisible(p) && (UI.cat === "all" || p.cat === UI.cat));
-    // 국정 힘 적은 순: 힘이 같으면 원래 순서, 이미 한 정책은 맨 뒤로
+    // 이미 한 정책은 어느 순서에서나 맨 뒤로
+    list = [...list.filter((p) => !usedUp(p)), ...list.filter((p) => usedUp(p))];
+    // 국정 힘 적은 순: 힘이 같으면 원래 순서
     if (UI.sort === "cost") list = list.map((p, i) => [p, i]).sort((x, y) => (!!usedUp(x[0]) - !!usedUp(y[0])) || (x[0].cost - y[0].cost) || (x[1] - y[1])).map((x) => x[0]);
     return watchBox() + `<section class="era"><h2>${S.turn}시기 · ${esc(era(S.turn))}</h2><span class="t">살림과 정책 고르기</span></section>${timeline()}${featStrip()}
     <section class="result ${ev.risk ? (ev.ok ? "won" : "lost") : ""}">${ev.risk ? `<span class="dice">${ev.ok ? "모험 성공!" : "모험 실패…"}</span>` : ""}<b>${esc(ev.title)} — ${esc(ev.choice)}</b><p>${esc(ev.text)}</p>${chips(ev.delta)}</section>
     ${adv.length ? `<section class="advice"><b>신하의 조언</b><ul>${adv.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></section>` : ""}
     <section class="panel"><div class="ap"><h2>이번 시기 나라 살림</h2><span class="sub">국정 힘이 들지 않아요. 하나를 골라요.</span></div>
       <div class="econ" role="radiogroup" aria-label="나라 살림 방법">${ECON.map((e) => `<label class="eopt ${S.econ === e.id ? "on" : ""} ${e.risk ? "gamble" : ""}"><input type="radio" name="econ" value="${e.id}" ${S.econ === e.id ? "checked" : ""}><b>${esc(e.name)}</b>${e.risk ? `<span class="riskb">성공 확률 약 ${Math.round(e.chance() * 100)}%</span><span class="sub">성공하면</span>` : ""}<span class="chips">${Object.keys(e.d).length ? ST.filter((x) => e.d[x.k]).map((x) => `<span class="chip ${e.d[x.k] > 0 ? "up" : "down"}">${x.n} ${signed(e.d[x.k])}</span>`).join("") : `<span class="chip">변화 없음</span>`}</span>${e.risk ? `<span class="sub">실패하면</span><span class="chips">${ST.filter((x) => e.fail[x.k]).map((x) => `<span class="chip down">${x.n} ${signed(e.fail[x.k])}</span>`).join("")}</span>` : ""}</label>`).join("")}</div></section>
-    <section class="panel"><div class="ap"><h2>이번 시기에 펼칠 정책</h2><span class="pips" aria-label="국정 힘 ${ap} 중 ${used} 사용">${Array.from({ length: ap }, (_, i) => `<i class="${i < used ? "on" : ""}"></i>`).join("")}</span><span class="sub">국정 힘 ${used}/${ap}${S.saved ? ` (아껴 둔 힘 ${S.saved} 포함)` : ""}</span></div>
+    <section class="panel" id="queue"><div class="ap"><h2>이번 시기에 펼칠 정책</h2><span class="pips" aria-label="국정 힘 ${ap} 중 ${used} 사용">${Array.from({ length: ap }, (_, i) => `<i class="${i < used ? "on" : ""}"></i>`).join("")}</span><span class="sub">국정 힘 ${used}/${ap}${S.saved ? ` (아껴 둔 힘 ${S.saved} 포함)` : ""}</span></div>
       <p class="sub">위에서부터 차례로 실행돼요. 먼저 해야 하는 정책을 위에 두세요. 남긴 국정 힘은 다음 시기로 넘어가요(최대 2).</p>
       ${S.picks.length ? `<div class="queue">${S.picks.map((id, i) => `<div class="qi ${errs[id] ? "err" : ""}"><span class="no">${i + 1}</span><span><b>${esc(P[id].name)}</b> <span class="sub">힘 ${P[id].cost}</span>${errs[id] ? `<br><span class="warn">${esc(errs[id])}</span>` : ""}</span><span class="row"><button type="button" class="btn small" data-qup="${i}" ${i === 0 ? "disabled" : ""} aria-label="위로">▲</button><button type="button" class="btn small" data-qdn="${i}" ${i === S.picks.length - 1 ? "disabled" : ""} aria-label="아래로">▼</button><button type="button" class="btn small" data-pick="${id}">빼기</button></span></div>`).join("")}</div>` : `<p class="sub">아래 카드를 눌러 정책을 담아요.</p>`}
       ${pj.zero.length ? `<p class="danger-note">이대로 하면 ${jo(pj.zero.map((k) => SN[k]).join(", "), "이", "가")} 0 아래로 떨어질 수 있어요! 0이 되면 그 즉시 나라가 무너져요.</p>` : pj.low.length ? `<p class="warn-note">이대로 하면 ${pj.low.map((k) => `${SN[k]} 약 ${pj.st[k]}`).join(", ")}까지 떨어져요. 조심하세요.</p>` : ""}
-      ${UI.msg ? `<p class="warn-note">${esc(UI.msg)}</p>` : ""}
-      <div class="row"><button type="button" class="btn go" id="btnRun" ${Object.keys(errs).length ? "disabled" : ""}>${S.picks.length ? "이 순서로 실행하기" : "정책 없이 이번 시기 보내기"}</button></div></section>
+    </section>
     ${mapPanel("지도 · 우리 군대가 갈 길")}
     <section class="tabs" role="group" aria-label="정책 종류">${[["all", "전체"], ...Object.entries(CATS).map(([k, v]) => [k, `${v.h} ${v.n}`])].map(([k, n]) => `<button type="button" data-cat="${k}" aria-pressed="${UI.cat === k}">${esc(n)}</button>`).join("")}</section>
     <section class="tabs sorts" role="group" aria-label="정책 정렬"><span class="sub">보는 순서</span>${[["base", "기본 순"], ["cost", "국정 힘 적은 순 ●→●●●"]].map(([k, n]) => `<button type="button" data-sort="${k}" aria-pressed="${UI.sort === k}">${n}</button>`).join("")}</section>
-    <section class="cards">${list.map((p) => policyCard(p)).join("")}</section>`;
+    <section class="cards">${list.map((p) => policyCard(p)).join("")}</section>
+    <div class="dock">${UI.msg ? `<p class="warn-note dkmsg" role="status">${esc(UI.msg)}</p>` : pj.zero.length ? `<p class="danger-note dkmsg">이대로 하면 ${jo(pj.zero.map((k) => SN[k]).join(", "), "이", "가")} 0 아래로 떨어질 수 있어요!</p>` : ""}
+      <button type="button" class="dk" id="btnQueue" aria-label="고른 정책과 순서 보기"><span class="dkn"><span class="sub">국정 힘 ${used}/${ap}</span><span class="pips" aria-hidden="true">${Array.from({ length: ap }, (_, i) => `<i class="${i < used ? "on" : ""}"></i>`).join("")}</span></span>
+        <span class="dkl">${S.picks.length ? S.picks.map((id, i) => `<span class="${errs[id] ? "err" : ""}">${i + 1}. ${esc(P[id].name)}</span>`).join("") : "정책 카드를 눌러 담아요"}</span></button>
+      <button type="button" class="btn go" id="btnRun" ${Object.keys(errs).length ? "disabled" : ""}>${S.picks.length ? "이 순서로 실행하기" : "정책 없이 보내기"}</button></div>`;
   }
   function policyCard(p) {
     const c = CATS[p.cat];
@@ -7521,6 +7565,9 @@ button.trcard:hover { transform: translateY(-2px); }
 
   // ================= 조작 =================
   document.addEventListener("click", (e) => {
+    // 지도를 접거나 편 것을 다음에 다시 그릴 때도 지킨다
+    const ms = e.target.closest(".mappanel summary");
+    if (ms) { const willOpen = !ms.parentElement.open; if (S.phase === "policy") UI.mapPolicy = willOpen; else UI.mapClosed = !willOpen; return; }
     const t = e.target.closest("button");
     if (!t) return;
     const d = t.dataset;
@@ -7531,7 +7578,16 @@ button.trcard:hover { transform: translateY(-2px); }
     if (t.id === "btnCard") return exportFile("png");
     if (t.id === "btnPdf") return exportFile("pdf");
     if (t.id === "btnSaveClose") return closeLayer();
-    if (d.scen) { S.scen = d.scen; save(); render(); return; }
+    if (d.scen) {
+      // 위쪽 카드가 접혀도 누른 카드가 화면에서 움직이지 않게 맞춘다
+      const y = t.getBoundingClientRect().top;
+      S.scen = d.scen; save(); render();
+      const el = document.querySelector(`[data-scen="${d.scen}"]`);
+      if (el) { window.scrollBy({ top: el.getBoundingClientRect().top - y, behavior: "instant" }); el.focus({ preventScroll: true }); }
+      return;
+    }
+    if (d.grp) { UI.grp = d.grp; render(); const el = document.querySelector(`[data-grp="${d.grp}"]`); if (el) el.focus({ preventScroll: true }); return; }
+    if (t.id === "btnQueue") { const q = $("queue"); if (q) q.scrollIntoView({ block: "center", behavior: "smooth" }); return; }
     if (t.id === "btnStart") return beginReign();
     if (d.choice) return chooseEvent(+d.choice);
     if (d.cat) { UI.cat = d.cat; render(); return; }
