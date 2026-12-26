@@ -13,18 +13,9 @@
   const timeline = () => `<div class="timeline" style="grid-template-columns:repeat(${TURNS},1fr)" aria-label="재위 ${TURNS}시기 중 ${S.turn}시기">${Array.from({ length: TURNS }, (_, i) => `<span class="${i + 1 < S.turn ? "done" : i + 1 === S.turn ? "on" : ""}"></span>`).join("")}</div>`;
   const stars = (n) => (n > 5 ? `<span class="stars hell" aria-label="어려움 ${n}">${"★".repeat(n)}</span>` : `<span class="stars" aria-label="어려움 ${n}">${"★".repeat(Math.floor(n))}${n % 1 ? `<b class="half" aria-hidden="true">★</b>` : ""}<i>${"★".repeat(5 - Math.ceil(n))}</i></span>`);
 
-  function irworobongdo() {
-    // 일월오봉도: 가운데 큰 봉우리를 사이에 두고 오른쪽에 붉은 해, 왼쪽에 흰 달
-    const peaks = [[60, 230, 175], [190, 300, 120], [300, 420, 70], [410, 520, 120], [540, 660, 175]];
-    return `<svg class="screen" viewBox="0 0 720 260" role="img" aria-label="일월오봉도를 본뜬 그림: 해와 달, 다섯 봉우리">
-      <rect width="720" height="260" fill="var(--sky)" opacity="0.18"/>
-      <circle cx="590" cy="70" r="30" fill="var(--sun)"/>
-      <circle cx="130" cy="70" r="28" fill="var(--moon)" stroke="var(--line)" stroke-width="2"/>
-      ${peaks.map(([l, r, top], i) => { const m = (l + r) / 2; return `<path d="M${l - 40} 225 L${m} ${top} L${r + 40} 225 Z" fill="var(--peak)" opacity="${0.75 + (i % 2) * 0.15}"/><path d="M${m - 12} ${top + 16} L${m} ${top} L${m + 12} ${top + 16}" fill="none" stroke="var(--moon)" stroke-width="5" stroke-linecap="round"/>`; }).join("")}
-      ${[40, 680].map((x) => `<rect x="${x - 4}" y="150" width="8" height="70" fill="var(--sun)" opacity=".85"/><circle cx="${x}" cy="150" r="22" fill="var(--peak)"/><circle cx="${x - 14}" cy="168" r="15" fill="var(--peak)"/><circle cx="${x + 14}" cy="168" r="15" fill="var(--peak)"/>`).join("")}
-      ${[0, 1, 2].map((r) => `<path d="M0 ${228 + r * 11} ${Array.from({ length: 19 }, (_, i) => `Q ${i * 40 + 20} ${222 + r * 11} ${i * 40 + 40} ${228 + r * 11}`).join(" ")}" fill="none" stroke="var(--wave)" stroke-width="4"/>`).join("")}
-    </svg>`;
-  }
+  // 나라마다 깃발 글자와 색 [글자, 색]
+  const FLAGS = { P: ["麗", "#8E2F24"], Q: ["百", "#2F5877"], W: ["百", "#2B3942"], R: ["羅", "#9A6B1E"], O: ["伽", "#3D6F56"], T: ["高", "#6A4666"], N: ["高", "#6A4666"], U: ["朝", "#345067"], V: ["朝", "#345067"], E: ["朝", "#8E2F24"], F: ["朝", "#2B3942"], K: ["朝", "#7A5A2A"], J: ["韓", "#2A6452"], A: ["豪", "#7A4C22"], B: ["始", "#3D6F56"], C: ["老", "#5D5341"], D: ["盛", "#9A6B1E"], G: ["汗", "#2F5877"], H: ["革", "#8E2F24"], L: ["族", "#7A4C22"], M: ["城", "#2B3942"], Y: ["蜀", "#3D6F56"] };
+  const flagOf = (k) => { const f = FLAGS[k] || ["王", "#345067"]; return `<span class="sflag" style="--fc:${f[1]}" aria-hidden="true">${f[0]}</span>`; };
 
   function renderStart() {
     const sel = (i) => `<label class="gsel"><span class="no">${i + 1}</span><span class="sub">${["가장 중요하게 여길 것", "두 번째로 중요한 것", "세 번째로 중요한 것"][i]}</span>
@@ -32,16 +23,16 @@
     const cur = SCEN[S.scen];
     const GR = [["real", "우리 역사", "우리 역사 속 나라 · 지도와 함께", (v) => v.real], ["ours", "상상 속 나라", "상상 속 나라 · 이름 없는 왕국", (v) => !v.world && !v.real], ["world", "세계사", "세계사 속 나라", (v) => v.world]];
     // 고른 나라만 전체 설명을 펼치고, 나머지는 두 줄만 보여 준다
-    const card = ([k, v]) => { const on = S.scen === k; return `<button type="button" class="scen ${on ? "open" : ""} ${v.war || k === "F" ? "warlike" : ""} ${v.warn ? "hellcard" : ""} ${v.student ? "stucard" : ""}" data-scen="${k}" aria-pressed="${on}">
+    const card = ([k, v]) => { const on = S.scen === k; return `<button type="button" class="scen ${on ? "open" : ""} ${v.war || k === "F" ? "warlike" : ""} ${v.warn ? "hellcard" : ""} ${v.student ? "stucard" : ""}" data-scen="${k}" aria-pressed="${on}">${flagOf(k)}
         ${v.student ? `<span class="stubadge"><i aria-hidden="true">✎</i>${esc(STU_DEV)}</span>` : ""}<span class="sh"><b>${esc(v.name)}</b>${stars(v.star)}</span>
         <span class="tags">${v.strong ? `<span class="tag good">처음부터 강한 나라</span>` : ""}${v.war ? `<span class="tag war">전쟁 중</span>` : ""}${k === "F" ? `<span class="tag war">전쟁 직전</span>` : ""}${k === "G" ? `<span class="tag world">정복과 통일</span>` : ""}${k === "H" ? `<span class="tag war">혁명 직전</span>` : ""}${v.tag ? `<span class="tag ${v.tag[0]}">${esc(v.tag[1])}</span>` : ""}</span>
         ${on && v.warn ? `<span class="hellwarn">⚠ ${esc(v.warn)}</span>` : ""}<span class="stext">${esc(v.text)}</span>
         ${on ? `<span class="mini">${ST.map((x) => `<i>${x.h} ${x.n}<b>${v.st[x.k]}</b></i>`).join("")}</span>
         <small>${esc(v.like)}${v.done.length ? ` · 이미 있는 제도: ${v.done.map((d) => P[d].name).join(", ")}` : ""}</small>` : ""}</button>`; };
     return `<section class="hero">
-      ${irworobongdo()}
+      <div class="stage" role="img" aria-label="일월오봉도 병풍: 해와 달, 다섯 봉우리, 소나무와 물결"><i></i></div>
       <div class="htext"><h1>왕BTI</h1>
-      <p class="lead"><b>내가 왕이라면, 나는 어떤 왕일까?</b> 왕의 의자 뒤에는 해와 달, 다섯 봉우리를 그린 병풍(일월오봉도)이 놓였어요. 오늘부터 여러분이 그 앞에 앉아 30년 동안 나라를 다스려요. 다스림이 끝나면 역사 속 어떤 왕과 가장 닮았는지 공개돼요.</p>
+      <p class="lead"><b>내가 왕이라면, 나는 어떤 왕일까?</b> 해와 달, 다섯 봉우리 병풍 앞에 앉아 30년 동안 나라를 다스려요.</p>
       <details class="howto"><summary>게임 방법 보기</summary><ol class="qs"><li>한 시기(3년)마다 먼저 <b>나라에 일어난 일</b>에 답해요.</li>
         <li>그다음 <b>나라 살림 방법</b>을 하나 고르고, <b>국정 힘</b>만큼 정책 카드를 골라 <b>실행할 순서</b>를 정해요. 쓰지 않은 국정 힘은 다음 시기로 넘어가요(최대 2).</li>
         <li>정책에는 먼저 해야 하는 정책, 함께하면 좋은 정책, 때를 잘 맞춰야 하는 정책이 있어요. 카드의 주황색 글씨를 꼭 읽어요.</li>
@@ -66,7 +57,7 @@
   function renderEvent() {
     const ev = EV[S.ev];
     const base = ev.base ? Object.entries(ev.base()).filter(([, v]) => v) : [];
-    return watchBox() + `<section class="era"><h2>${S.turn}시기 · ${esc(era(S.turn))}</h2><span class="t">나라에 일어난 일</span></section>${timeline()}<div class="${hasMap() ? "evgrid" : ""}">${mapPanel("지도 · 이번에 일어난 일")}
+    return watchBox() + SCN.of(S.ev) + `<section class="era"><h2>${S.turn}시기 · ${esc(era(S.turn))}</h2><span class="t">나라에 일어난 일</span></section>${timeline()}<div class="${hasMap() ? "evgrid" : ""}">${mapPanel("지도 · 이번에 일어난 일")}
     <section class="panel"><div class="event"><div class="bigseal ${S.ev === "breach" || S.ev === "weakking" || S.ev === "revolt" || S.ev === "empty" || S.ev === "rebel" ? "alarm" : ""}" aria-hidden="true">${ev.h}</div><div style="display:grid;gap:10px;min-width:0">
       <h3>${esc(ev.title)}</h3><p class="txt">${esc(ev.text())}</p>${base.length ? `<p class="sub">이 일로 이미 피해가 생겼어요: ${base.map(([k, v]) => `${SN[k]} ${v}`).join(", ")}</p>` : ""}
       <div class="choices">${(() => { const all = ev.choices(); return shown().map((i) => [all[i], i]).filter(([c]) => c); })().map(([c, i]) => `<button type="button" class="choice ${c.risk ? "gamble" : ""}" data-choice="${i}">${c.risk || freshChoice(i) ? `<span class="badges">${c.risk ? `<span class="riskb">모험 · 성공 확률 약 ${Math.round(c.risk * 100)}%</span>` : ""}${freshChoice(i) ? `<span class="newb">안 가 본 길</span>` : ""}</span>` : ""}<b>${esc(c.label)}</b>${c.hint ? `<small>${esc(c.hint)}</small>` : ""}</button>`).join("")}</div></div></div></section></div>`;
