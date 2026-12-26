@@ -1,11 +1,11 @@
   // ================= 그리기 =================
-  const statBox = (x, v, ch) => `<div class="stat ${v < 15 ? "danger" : v < 25 ? "low" : ""} ${ch ? "flash" : ""}" title="${esc(x.d)}"><span class="seal">${x.h}</span><span class="n">${x.n}</span><span class="v">${v}</span><span class="meter"><i style="width:${v}%"></i></span></div>`;
+  const statBox = (x, v, ch) => `<div class="stat ${v < 15 ? "danger" : v < 25 ? "low" : ""} ${ch ? "flash" : ""}" title="${esc(x.d)}"><span class="seal">${x.h}</span><span class="n">${x.n}</span><span class="v">${v}</span><span class="meter"><i style="width:${v}%"></i></span>${ch ? `<span class="fly ${ch > 0 ? "up" : "down"}" aria-hidden="true">${signed(ch)}</span>` : ""}</div>`;
   function renderBar(before) {
     const bar = $("bar");
     if (S.phase === "start" || S.phase === "end") { bar.hidden = true; bar.innerHTML = ""; return; }
     bar.hidden = false;
     bar.innerHTML = `<div class="who"><b>${esc(NATION())}</b><span>${esc(KING())} · ${S.turn}/${TURNS}시기 (${esc(era(S.turn))})</span><span class="inc">${esc(SN.gold)} 수입 매 시기 +${4 + S.inc}</span><button type="button" class="btn small" id="btnNew">새 게임</button></div>
-      <div class="stats">${ST.map((x) => statBox(x, S.st[x.k], before && before[x.k] !== S.st[x.k])).join("")}</div>`;
+      <div class="stats">${ST.map((x) => statBox(x, S.st[x.k], before ? S.st[x.k] - before[x.k] : 0)).join("")}</div>`;
   }
   const chips = (d) => Object.keys(d || {}).length ? `<div class="chips">${ST.filter((x) => d[x.k]).map((x) => `<span class="chip ${d[x.k] > 0 ? "up" : "down"}">${x.n} ${d[x.k] > 0 ? "+" : ""}${d[x.k]}</span>`).join("")}</div>` : `<div class="chips"><span class="chip">변화 없음</span></div>`;
   const arrows = (v) => { const n = Math.abs(v) >= 12 ? 3 : Math.abs(v) >= 7 ? 2 : 1; return (v > 0 ? "▲" : "▼").repeat(n); };
@@ -146,16 +146,25 @@
       ${L.econ && !L.res.length && !L.cut ? `<p class="sub">이번 시기에는 새 정책 없이 힘을 아꼈어요.</p>` : ""}
       ${L.drift ? `<div class="entry"><span class="h" aria-hidden="true">年</span><div><b>세월의 흐름</b><p>${esc(L.driftParts.join(" · "))}</p>${chips(L.drift)}</div></div>` : ""}`;
   }
+  // 이번 시기에 여섯 살림이 얼마에서 얼마로 바뀌었는지 (자세한 까닭은 아래 실록에)
+  function eraSum() {
+    const h = S.hist || [], now = h[h.length - 1], was = h[h.length - 2];
+    if (!now || !was) return "";
+    return `<section class="erasum" aria-label="이번 시기에 바뀐 살림"><b>이번 시기에 바뀐 살림</b><div>${ST.map((x) => {
+      const a = was.st[x.k], b = now.st[x.k], d = b - a;
+      return `<span class="es ${d > 0 ? "up" : d < 0 ? "down" : ""}"><span class="n">${x.n}</span><span class="tr"><i class="lo" style="width:${Math.min(a, b)}%"></i><i class="df" style="left:${Math.min(a, b)}%;width:${Math.abs(d)}%"></i></span><span class="ab">${a} → <b>${b}</b></span><span class="d">${d ? signed(d) : "그대로"}</span></span>`;
+    }).join("")}</div></section>`;
+  }
   function renderResult() {
     const L = S.log[S.log.length - 1];
     const gained = S.terr && S.terrTurn ? S.terr.filter((x) => !S.terrTurn.includes(x)) : [], lostT = S.terr && S.terrTurn ? S.terrTurn.filter((x) => !S.terr.includes(x)) : [];
     const chg = gained.length || lostT.length ? mapPanel(`지도 · ${[gained.length ? `${jo(gained.map((x) => TNAME[x] || x).join(", "), "을", "를")} 얻었어요` : "", lostT.length ? `${jo(lostT.map((x) => TNAME[x] || x).join(", "), "을", "를")} 잃었어요` : ""].filter(Boolean).join(" · ")}`, { arrows: [], gain: gained }) : "";
-    return watchBox() + `<section class="era"><h2>${S.turn}시기의 실록</h2><span class="t">${esc(era(S.turn))}</span></section>${timeline()}${chg}
+    return watchBox() + `<section class="era"><h2>${S.turn}시기의 실록</h2><span class="t">${esc(era(S.turn))}</span></section>${timeline()}${eraSum()}${chg}
     <section class="sillok">${logEntries(L)}
       ${L.warn.length ? `<div class="warnbox">${L.warn.map((w) => `<p>${esc(w)}</p>`).join("")}</div>` : ""}
       ${S.saved ? `<p class="sub">남긴 국정 힘 ${S.saved}개는 다음 시기로 넘어가요.</p>` : ""}
     </section>
-    <div class="row"><button type="button" class="btn go" id="btnNext">${S.turn >= TURNS ? "나라의 운명 보기" : `${S.turn + 1}시기로`}</button></div>`;
+    <div class="dock"><div class="dk"><span class="dkn"><span class="sub">${S.turn}시기를 마쳤어요</span></span><span class="dkl">${L.warn.length ? "아래 경고를 읽고 넘어가요" : S.turn >= TURNS ? "이제 나라의 운명을 볼 차례예요" : "실록을 읽고 다음 시기로 가요"}</span></div><button type="button" class="btn go" id="btnNext">${S.turn >= TURNS ? "나라의 운명 보기" : `${S.turn + 1}시기로`}</button></div>`;
   }
 
   function renderEnd() {
@@ -248,6 +257,10 @@
     else if (S.phase === "policy") app.innerHTML = renderPolicy();
     else if (S.phase === "result") { app.innerHTML = renderResult(); trAuto(); }
     else app.innerHTML = renderEnd();
+    // 새 장면(사건 → 정책 → 실록)은 늘 맨 위부터 읽는다
+    const scene = `${S.turn}-${S.phase}`;
+    if (UI.scene && UI.scene !== scene) window.scrollTo({ top: 0, behavior: "instant" });
+    UI.scene = scene;
   }
 
   function newGame() {

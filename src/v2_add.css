@@ -464,3 +464,22 @@ button.dk { cursor: pointer; }
 /* 좁은 화면: 사건을 먼저 읽고 지도는 그 아래에 */
 @media (max-width: 979px) { .evgrid { display: grid; gap: 14px; } .evgrid > .mappanel { order: 2; } }
 @media (max-width: 480px) { .bar .who { gap: 2px 8px; } .bar .who span { font-size: 13px; } .bar .who .btn { padding: 4px 10px; font-size: 14px; } }
+
+/* 2026-12-26: 살림이 바뀔 때 오르내린 숫자를 띄우고, 시기 끝에 바뀐 살림을 한눈에 */
+.stat { position: relative; }
+.stat .fly { position: absolute; right: 8px; bottom: -13px; z-index: 3; padding: 0 8px; border-radius: 999px; font-weight: 700; font-size: 15px; line-height: 22px; color: #fff; background: var(--good); pointer-events: none; animation: fly 2.6s ease forwards; }
+.stat .fly.down { background: var(--bad); }
+@keyframes fly { 0% { opacity: 0; transform: translateY(8px) scale(.7); } 12% { opacity: 1; transform: translateY(0) scale(1.12); } 20%, 78% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-6px); } }
+.erasum { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; display: grid; gap: 8px; margin-bottom: 12px; }
+.erasum > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 28px; }
+.es { display: grid; grid-template-columns: 3em 1fr 5.4em 3.6em; gap: 10px; align-items: center; font-size: 16px; font-variant-numeric: tabular-nums; }
+.es .tr { position: relative; height: 10px; border-radius: 999px; background: var(--sunk); overflow: hidden; }
+.es .tr i { position: absolute; top: 0; bottom: 0; }
+.es .lo { left: 0; background: var(--muted); opacity: .45; }
+.es.up .df { background: var(--good); } .es.down .df { background: var(--bad); }
+.es .ab { color: var(--muted); text-align: right; } .es .ab b { color: var(--ink); }
+.es .d { font-weight: 700; text-align: right; } .es.up .d { color: var(--good); } .es.down .d { color: var(--bad); }
+@media (max-width: 760px) { .erasum > div { grid-template-columns: 1fr; } .es { font-size: 15px; } }
+@media (prefers-reduced-motion: reduce) { .stat .fly { animation: none; } }
+.result + .advice, .result + .panel { margin-top: 10px; }
+@media (max-width: 480px) { .bar .who { position: relative; padding-right: 76px; } .bar .who .btn { position: absolute; right: 0; top: 0; } }
